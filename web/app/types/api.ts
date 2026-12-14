@@ -49,3 +49,9 @@ export interface MyRegistration {
   club: Club
   room: Room
 }
+
+export interface Participant {
+  user_id: number
+  full_name: string
+  created_at: string
+}

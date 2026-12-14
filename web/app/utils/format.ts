@@ -14,6 +14,11 @@ export function formatTimeRange(startIso: string, endIso: string): string {
   return `${hourMinute.format(new Date(startIso))}–${hourMinute.format(new Date(endIso))}`
 }
 
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso)
+  return `${dayMonth.format(date)}, ${hourMinute.format(date)}`
+}
+
 export function seatsLabel(free: number): string {
   if (free <= 0) return 'мест нет'
   const word = { one: 'место', few: 'места', many: 'мест', other: 'места' }[plural.select(free)] ?? 'мест'

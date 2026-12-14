@@ -3,6 +3,7 @@ import type { EventItem } from '~/types/api'
 
 const route = useRoute()
 const config = useRuntimeConfig()
+const user = useUser()
 
 const { data: event, error, refresh } = await useFetch<EventItem>(() => `/api/events/${route.params.id}`)
 
@@ -26,6 +27,12 @@ const when = computed(() =>
     event.value ? `${formatDate(event.value.starts_at)}, ${formatTimeRange(event.value.starts_at, event.value.ends_at)}` : '',
 )
 
+const canManage = computed(() => {
+  if (!user.value || !event.value) return false
+  return user.value.role === 'admin'
+    || user.value.clubs.some(club => club.id === event.value!.club_id)
+})
+
 const description = computed(() =>
     event.value ? `${when.value}, ${event.value.room.name}. ${event.value.description}` : '',
 )
@@ -48,7 +55,12 @@ useSeoMeta({
 
 <template>
   <article v-if="event" class="event">
-    <NuxtLink to="/" class="back">← Вся афиша</NuxtLink>
+    <div class="event__head">
+      <NuxtLink to="/" class="back">← Вся афиша</NuxtLink>
+      <NuxtLink v-if="canManage" :to="`/events/${event.id}/edit`" class="button button--ghost">
+        Изменить
+      </NuxtLink>
+    </div>
     <p class="card__club">{{ event.club?.name }}</p>
     <h1>{{ event.title }}</h1>
 
@@ -64,6 +76,8 @@ useSeoMeta({
     </dl>
 
     <p class="event__description">{{ event.description }}</p>
+
+    <ParticipantsList v-if="canManage" :event-id="event.id" />
 
     <RegisterButton v-if="event.status === 'published'" :event="event" @changed="refresh()" />
   </article>
