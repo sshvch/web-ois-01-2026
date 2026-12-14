@@ -21,6 +21,25 @@ def get_current_user(request: Request, session: SessionDep) -> User:
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
+
+def get_optional_user(request: Request, session: SessionDep) -> User | None:
+    """Пользователь, если вошёл, иначе None. Без 401 — для публичных страниц."""
+    token = request.cookies.get(SESSION_COOKIE)
+    if not token:
+        return None
+    user = session.scalars(
+        select(User)
+        .join(AuthSession, AuthSession.user_id == User.id)
+        .where(
+            AuthSession.token_hash == token_digest(token),
+            AuthSession.expires_at > datetime.now(timezone.utc),
+        )
+    ).first()
+    return user if user is not None and user.is_active else None
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]
+
 def ensure_can_manage(user: User, club: Club) -> None:
     if user.role == "admin":
         return
