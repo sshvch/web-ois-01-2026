@@ -65,6 +65,8 @@ a { color: var(--accent-ink); }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
 .event__description { font-size: 1.125rem; }
+.viewers { color: var(--muted); margin: 0 0 16px; }
+.viewers strong { color: var(--ink); }
 
 .error__code { font-size: 4rem; font-weight: 700; color: var(--accent); margin: 0; }
 .button {
@@ -77,6 +79,9 @@ a { color: var(--accent-ink); }
 .header__nav { margin-left: auto; display: flex; align-items: baseline; gap: 20px; }
 .header__nav a { color: #f5f9fc; }
 .header__user { color: #8fa8bc; }
+.live-status { font-size: 0.875rem; color: #8fa8bc; white-space: nowrap; }
+.live-status--on { color: #9fe0b0; }
+.live-status--off { color: #e8b48f; }
 .header__logout {
   font: inherit; color: #f5f9fc; background: none; border: 0; padding: 0;
   text-decoration: underline; cursor: pointer;

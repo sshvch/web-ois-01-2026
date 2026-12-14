@@ -11,9 +11,14 @@ const page = computed(() => Math.max(1, Number(route.query.page) || 1))
 
 const { data: clubs } = await useFetch<Club[]>('/api/clubs')
 
-const { data: afisha, error } = await useFetch<EventPage>('/api/events', {
+const { data: afisha, error, refresh } = await useFetch<EventPage>('/api/events', {
   query: { club_id: clubId, page, size: PAGE_SIZE },
 })
+
+// Опубликовали или отменили мероприятие — перечитываем афишу, чтобы
+// открытая главная страница увидела изменение без перезагрузки.
+const liveVersion = useLiveVersion()
+watch(liveVersion, () => refresh())
 
 if (error.value) {
   throw createError({ status: 502, statusText: 'Bad Gateway', message: 'Не удалось загрузить афишу', fatal: true })

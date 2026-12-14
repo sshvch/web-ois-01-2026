@@ -113,12 +113,18 @@ class EventAdmin(ModelView, model=Event):
         with SessionLocal() as session:
             for pk in pks:
                 event = session.get(Event, int(pk))
-                if event is not None and event.status == "pending":
-                    event.status = new_status
-                    audit_log.info(
-                        "audit action=%s identity=event pk=%s user_id=%s",
-                        new_status, pk, get_current_user_id(request),
-                    )
+                if event is None:
+                    continue
+                if new_status == "cancelled":
+                    if event.status not in ("pending", "published"):
+                        continue
+                elif event.status != "pending":
+                    continue
+                event.status = new_status
+                audit_log.info(
+                    "audit action=%s identity=event pk=%s user_id=%s",
+                    new_status, pk, get_current_user_id(request),
+                )
             session.commit()
         return RedirectResponse(request.url_for("admin:list", identity=self.identity), status_code=302)
 
@@ -129,6 +135,10 @@ class EventAdmin(ModelView, model=Event):
     @action(name="reject", label="Отклонить", confirmation_message="Отклонить выбранные мероприятия?")
     async def reject(self, request: Request) -> RedirectResponse:
         return await self._set_status(request, "rejected")
+
+    @action(name="cancel", label="Отменить", confirmation_message="Отменить выбранные мероприятия?")
+    async def cancel(self, request: Request) -> RedirectResponse:
+        return await self._set_status(request, "cancelled")
 
 
 class ClubAdmin(ModelView, model=Club):

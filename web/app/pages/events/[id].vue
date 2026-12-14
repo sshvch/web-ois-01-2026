@@ -26,6 +26,12 @@ const when = computed(() =>
     event.value ? `${formatDate(event.value.starts_at)}, ${formatTimeRange(event.value.starts_at, event.value.ends_at)}` : '',
 )
 
+const statuses = useLiveStatus()
+const liveStatus = computed(() => {
+  if (!event.value) return ''
+  return statuses.value[event.value.id] ?? event.value.status
+})
+
 const description = computed(() =>
     event.value ? `${when.value}, ${event.value.room.name}. ${event.value.description}` : '',
 )
@@ -51,6 +57,7 @@ useSeoMeta({
     <NuxtLink to="/" class="back">← Вся афиша</NuxtLink>
     <p class="card__club">{{ event.club?.name }}</p>
     <h1>{{ event.title }}</h1>
+    <p v-if="liveStatus !== 'published'" class="badge">{{ STATUS[liveStatus] ?? liveStatus }}</p>
 
     <dl class="facts">
       <dt>Когда</dt>
@@ -61,8 +68,10 @@ useSeoMeta({
       <dd><SeatsLabel :event="event" show-capacity /></dd>
     </dl>
 
+    <ViewersBadge :event-id="event.id" />
+
     <p class="event__description">{{ event.description }}</p>
 
-    <RegisterButton v-if="event.status === 'published'" :event="event" @changed="refresh()" />
+    <RegisterButton v-if="liveStatus === 'published'" :event="event" @changed="refresh()" />
   </article>
 </template>

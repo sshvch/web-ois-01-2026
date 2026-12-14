@@ -3,6 +3,8 @@ import type { EventItem } from '~/types/api'
 
 const props = defineProps<{ event: EventItem, showCapacity?: boolean }>()
 const free = useFreeSeats(() => props.event)
+const capacities = useLiveCapacity()
+const capacity = computed(() => capacities.value[props.event.id] ?? props.event.capacity)
 
 const changed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -15,6 +17,6 @@ watch(free, () => {
 
 <template>
   <span class="seats" :class="{ 'seats--none': free <= 0, 'seats--changed': changed }">
-    {{ seatsLabel(free) }}<template v-if="showCapacity"> из {{ event.capacity }}</template>
+    {{ seatsLabel(free) }}<template v-if="showCapacity"> из {{ capacity }}</template>
   </span>
 </template>

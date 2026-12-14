@@ -4,7 +4,7 @@ import logging
 from dataclasses import dataclass, field
 
 import psycopg
-from sqlalchemy import select, func, make_url
+from sqlalchemy import select, make_url
 from sqlalchemy.orm import Session
 
 from app.db import DATABASE_URL
@@ -15,21 +15,68 @@ logger= logging.getLogger("app.live")
 
 LISTEN_DSN = make_url(DATABASE_URL).set(drivername="postgresql").render_as_string(hide_password=False)
 
-def notify_seats(session: Session, event_id: int) -> None:
-    free = session.scalar(select(FREE_SEATS).where(Event.id == event_id))
-    payload = json.dumps({"event_id": event_id, "free_seats": free})
-    session.execute(select(func.pg_notify(CHANNEL, payload)))
-
 def seats_snapshot(session: Session) -> list[dict]:
     rows = session.execute(
-        select(Event.id, FREE_SEATS).where(Event.status == "published", Event.starts_at > func.now())
+        select(Event.id, FREE_SEATS, Event.status, Event.capacity)
     ).all()
-    return [{"event_id": event_id, "free_seats": free} for event_id, free in rows]
+    return [
+        {
+            "event_id": event_id,
+            "free_seats": free if status == "published" else 0,
+            "status": status,
+            "capacity": capacity,
+        }
+        for event_id, free, status, capacity in rows
+    ]
 
 @dataclass(eq=False)
 class Subscription:
     queue: asyncio.Queue[str] = field(default_factory=lambda: asyncio.Queue(maxsize=100))
     dropped: bool = False
+
+
+class ViewersHub:
+    """Счётчики зрителей мероприятия в памяти процесса.
+
+    Места живут в PostgreSQL, поэтому их видят все процессы. Зрители — это
+    подключения к конкретному процессу API, поэтому счётчик локальный.
+    """
+
+    def __init__(self) -> None:
+        self._rooms: dict[int, set[Subscription]] = {}
+
+    def count(self, event_id: int) -> int:
+        return len(self._rooms.get(event_id, ()))
+
+    def subscribe(self, event_id: int) -> Subscription:
+        subscription = Subscription()
+        self._rooms.setdefault(event_id, set()).add(subscription)
+        logger.info("viewers: + event=%s count=%s", event_id, self.count(event_id))
+        # Новому зрителю счётчик придёт снимком, остальным — этим событием.
+        self._publish(event_id, exclude=subscription)
+        return subscription
+
+    def unsubscribe(self, event_id: int, subscription: Subscription) -> None:
+        room = self._rooms.get(event_id)
+        if room is None:
+            return
+        room.discard(subscription)
+        logger.info("viewers: - event=%s count=%s", event_id, self.count(event_id))
+        if room:
+            self._publish(event_id)
+        else:
+            self._rooms.pop(event_id, None)
+
+    def _publish(self, event_id: int, exclude: Subscription | None = None) -> None:
+        payload = json.dumps({"event_id": event_id, "viewers": self.count(event_id)})
+        for subscription in list(self._rooms.get(event_id, ())):
+            if subscription is exclude:
+                continue
+            try:
+                subscription.queue.put_nowait(payload)
+            except asyncio.QueueFull:
+                pass
+
 
 
 class SeatsHub:
@@ -71,3 +118,4 @@ class SeatsHub:
                 await asyncio.sleep(2)
 
 hub = SeatsHub()
+viewers = ViewersHub()
