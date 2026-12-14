@@ -65,3 +65,34 @@ CREATE TABLE registrations (
 
 CREATE UNIQUE INDEX registrations_one_active on registrations (event_id, user_id)
     WHERE status = 'active';
+
+-- Теги мероприятий: тег с одним названием существует один раз,
+-- один тег на мероприятие ставится не больше одного раза.
+CREATE TABLE tags (
+    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name            text NOT NULL,
+    CONSTRAINT tags_name_key UNIQUE (name)
+);
+
+CREATE TABLE event_tags (
+    event_id        bigint NOT NULL
+        CONSTRAINT event_tags_event_id_fkey REFERENCES events (id) ON DELETE CASCADE,
+    tag_id          bigint NOT NULL
+        CONSTRAINT event_tags_tag_id_fkey REFERENCES tags (id) ON DELETE CASCADE,
+    CONSTRAINT event_tags_pkey PRIMARY KEY (event_id, tag_id)
+);
+
+-- Отзывы: оценка 1–5, один отзыв на мероприятие от студента.
+-- Удаление мероприятия или пользователя удаляет его отзывы.
+CREATE TABLE reviews (
+    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_id        bigint NOT NULL
+        CONSTRAINT reviews_event_id_fkey REFERENCES events (id) ON DELETE CASCADE,
+    user_id         bigint NOT NULL
+        CONSTRAINT reviews_user_id_fkey REFERENCES users (id) ON DELETE CASCADE,
+    rating          integer NOT NULL,
+    text            text,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT reviews_rating_range CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT reviews_one_per_event UNIQUE (event_id, user_id)
+);
