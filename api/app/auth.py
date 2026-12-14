@@ -9,14 +9,19 @@ from app.models import User, AuthSession, Club
 from app.security import SESSION_COOKIE, token_digest
 
 def get_current_user(request: Request, session: SessionDep) -> User:
+    """Пользователь по cookie сессии. Один запрос: сессия и пользователь соединяются JOIN-ом."""
     token = request.cookies.get(SESSION_COOKIE)
     if token:
-        auth = session.scalars(select(AuthSession).where(
-            AuthSession.token_hash == token_digest(token),
-            AuthSession.expires_at > datetime.now(timezone.utc)
-        )).first()
-        if auth is not None and auth.user.is_active:
-            return auth.user
+        user = session.scalars(
+            select(User)
+            .join(AuthSession, AuthSession.user_id == User.id)
+            .where(
+                AuthSession.token_hash == token_digest(token),
+                AuthSession.expires_at > datetime.now(timezone.utc),
+            )
+        ).first()
+        if user is not None and user.is_active:
+            return user
     raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Нужно войти в систему")
 
 CurrentUser = Annotated[User, Depends(get_current_user)]

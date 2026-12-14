@@ -77,6 +77,25 @@ class Participant(BaseModel):
     email: str
     created_at: AwareDatetime
 
+
+class MyRegistration(BaseModel):
+    registration_id: int
+    event_id: int
+    title: str
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+    room: Room
+
+
+class PasswordChangeRequest(BaseModel):
+    old_password: str = Field(examples=["webois-demo"])
+    new_password: str = Field(
+        min_length=15,
+        max_length=128,
+        examples=["correct horse battery"],
+        description="Не короче 15 символов",
+    )
+
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
