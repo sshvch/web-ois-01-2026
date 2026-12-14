@@ -11,6 +11,18 @@ EVENTS = [
     {"id": 2, "title": "Турнир по шахматам", "club": "Шахматный клуб", "room": "Аудитория 311"}
 ]
 
+CLUBS = [
+    {"id": 1, "name": "IT-клуб"},
+    {"id": 2, "name": "Шахматный клуб"},
+    {"id": 3, "name": "Киноклуб"},
+]
+
+ROOMS = [
+    {"id": 1, "name": "Ауд. 214", "building": "Главный корпус", "capacity": 40},
+    {"id": 2, "name": "Ауд. 101", "building": "Главный корпус", "capacity": 120},
+    {"id": 3, "name": "Коворкинг", "building": "Научная библиотека", "capacity": 25},
+]
+
 @app.get("/api/health")
 def health():
     return { "status": "ok" }
@@ -25,3 +37,18 @@ def get_event(event_id: int):
         if event["id"] == event_id:
             return event
     raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+
+@app.get("/api/clubs")
+def list_clubs():
+    return CLUBS
+
+@app.get("/api/clubs/{club_id}")
+def get_club(club_id: int):
+    for club in CLUBS:
+        if club["id"] == club_id:
+            return club
+    raise HTTPException(status_code=404, detail=f"Клуб с id={club_id} не найден")
+
+@app.get("/api/rooms")
+def list_rooms():
+    return ROOMS
