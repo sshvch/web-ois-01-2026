@@ -38,6 +38,7 @@ function onVisibilityChange() {
 }
 
 onMounted(() => {
+  if (document.visibilityState === "hidden") onVisibilityChange()
   connect()
   document.addEventListener('visibilitychange', onVisibilityChange)
 })

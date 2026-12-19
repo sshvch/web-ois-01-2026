@@ -9,6 +9,7 @@ export default defineNuxtPlugin(() => {
   const version = useLiveVersion()
   const capacities = useLiveCapacity()
 
+  let receivedSnapshot = false
   let source: EventSource | null = null
   let hiddenTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -36,15 +37,20 @@ export default defineNuxtPlugin(() => {
       capacities.value = Object.fromEntries(
         items.filter(item => item.capacity).map(item => [item.event_id, item.capacity as number]),
       )
+      // За время разрыва в афише могли появиться новые мероприятия.
+      if (receivedSnapshot) version.value += 1
+      receivedSnapshot = true
     })
 
     source.addEventListener('seats', (message) => {
       const item: SeatsUpdate = JSON.parse((message as MessageEvent).data)
+      const wasPublished = statuses.value[item.event_id] === 'published'
       live.value[item.event_id] = item.free_seats
       if (item.status) statuses.value[item.event_id] = item.status
       if (item.capacity) capacities.value[item.event_id] = item.capacity
-      // Сигнал страницам: состав или статус мероприятия могли измениться.
-      version.value += 1
+      if (item.status && wasPublished !== (item.status === 'published')) {
+        version.value += 1
+      }
     })
   }
 
@@ -69,6 +75,7 @@ export default defineNuxtPlugin(() => {
 
   onNuxtReady(() => {
     connect()
+    if (document.visibilityState === 'hidden') onVisibilityChange()
     document.addEventListener('visibilitychange', onVisibilityChange)
   })
 })
