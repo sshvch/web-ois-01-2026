@@ -30,7 +30,6 @@ def post_event(url: str, payload: dict, barrier: Barrier) -> tuple[int, dict]:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    # Все потоки ждут друг друга, чтобы запросы ушли одновременно.
     barrier.wait()
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
