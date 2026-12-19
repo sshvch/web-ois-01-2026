@@ -30,7 +30,7 @@ const dateRange = computed(() =>
 const { data: clubs } = await useFetch<Club[]>('/api/clubs')
 
 const { data: afisha, error } = await useFetch<EventPage>('/api/events', {
-  query: { club_id: clubId, page, size: PAGE_SIZE, ...dateRange.value },
+  query: computed(() => ({ club_id: clubId.value, page: page.value, size: PAGE_SIZE, ...dateRange.value })),
 })
 
 if (error.value) {

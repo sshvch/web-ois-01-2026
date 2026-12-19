@@ -1,6 +1,7 @@
-sync: deps up-d ## обновляем зависимости в .venv
+sync: up-d ## пересобрать и запустить сервисы
 
-deps: .venv/bin/python -m pip install -e . ## ставим зависимости
+deps:
+	docker compose build api
 
 build: ## сборка образов
 	docker compose build
@@ -36,8 +37,10 @@ api-up:
 
 # БД
 
-bd-up:
-	docker compose up -d bd
+bd-up: db-up
+
+db-up:
+	docker compose up -d db
 
 psql:
 	docker compose exec db psql -U webois -d webois
@@ -47,9 +50,6 @@ migrate:
 
 migration:
 	docker compose exec api alembic revision --autogenerate -m "$(m)"
-
-db-seed:
-	docker compose exec api python -m app.seed
 
 db-drop:
 	docker compose exec db psql -U webois -d webois -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
