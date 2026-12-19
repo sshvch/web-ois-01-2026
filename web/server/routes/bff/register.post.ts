@@ -14,14 +14,12 @@ export default defineEventHandler(async (event) => {
     password: body?.password,
   }
 
-  // 1. Создаём пользователя.
   const created = await callApi(event, '/api/auth/register', { method: 'POST', body: credentials })
   if (created.status !== 201) {
     setResponseStatus(event, created.status)
     return created.data ?? null
   }
 
-  // 2. Сразу входим тем же паролем: cookie сессии уйдёт браузеру вместе с ответом.
   const login = await callApi<User>(event, '/api/auth/login', {
     method: 'POST',
     body: { email: credentials.email, password: credentials.password },

@@ -13,6 +13,5 @@ export default defineEventHandler(async (event) => {
   setResponseStatus(event, status)
   if (status !== 200) return data
 
-  // Email в браузер не отдаём: на странице он не нужен.
   return data.map(({ user_id, full_name, created_at }) => ({ user_id, full_name, created_at }))
 })

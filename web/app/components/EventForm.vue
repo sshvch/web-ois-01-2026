@@ -62,7 +62,6 @@ async function submit() {
     const saved = props.event
       ? await $fetch<EventItem>(`/bff/events/${props.event.id}`, {
           method: 'PATCH',
-          // Клуб у существующего мероприятия не меняем: API это поле не принимает.
           body: {
             title: body.title,
             description: body.description,

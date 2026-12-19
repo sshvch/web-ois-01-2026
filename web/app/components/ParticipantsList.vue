@@ -3,7 +3,6 @@ import type { Participant } from '~/types/api'
 
 const props = defineProps<{ eventId: number }>()
 
-// server: false — список запрашивается только в браузере, в HTML от сервера его нет.
 const { data: participants, error } = await useFetch<Participant[]>(
   () => `/bff/events/${props.eventId}/participants`,
   { server: false },
