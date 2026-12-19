@@ -1,6 +1,7 @@
-sync: deps up-d ## обновляем зависимости в .venv
+sync: up-d ## пересобрать и запустить сервисы
 
-deps: .venv/bin/python -m pip install -e . ## ставим зависимости
+deps:
+	docker compose build api
 
 build: ## сборка образов
 	docker compose build
@@ -28,4 +29,3 @@ exec:
 
 pull:
 	docker compose pull
-
