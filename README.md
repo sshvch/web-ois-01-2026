@@ -2,18 +2,6 @@
 
 Мощенко Кирилл Александрович, группа 23.02
 
-## Проверка
-
-[Инструкция для запуска в Docker и проверки работ 3 и 8](https://github.com/sshvch/web-ois-01-2026/tree/hw-08#readme)
-
-```bash
-git clone -b hw-08 https://github.com/sshvch/web-ois-01-2026.git
-cd web-ois-01-2026
-bash check.sh
-```
-
-Нужны Bash, Git и запущенный Docker с Compose v2. Скрипт проверяет SQL из ветки hw-03 и приложение из hw-08. Остальные работы доступны в отдельных ветках.
-
 ## Домашние работы
 
 | Ветка | Тема | Материалы |
