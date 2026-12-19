@@ -23,8 +23,8 @@ export default defineEventHandler(async (event) => {
   const login = await callApi<User>(event, '/api/auth/login', {
     method: 'POST',
     body: { email: credentials.email, password: credentials.password },
-  })
-  if (login.status !== 201) {
+  }).catch(() => null)
+  if (login?.status !== 201) {
     setResponseStatus(event, 502)
     return { detail: 'Аккаунт создан, но войти сразу не удалось. Войдите вручную.' }
   }

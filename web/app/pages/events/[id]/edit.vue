@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { Club, EventItem, Room } from '~/types/api'
 
-definePageMeta({ middleware: 'organizer' })
+definePageMeta({
+  middleware: () => {
+    if (!useUser().value) {
+      throw createError({ status: 403, statusText: 'Forbidden', message: 'Нет прав на изменение мероприятия', fatal: true })
+    }
+  },
+})
 useSeoMeta({ title: 'Изменить мероприятие', robots: 'noindex' })
 
 const route = useRoute()
