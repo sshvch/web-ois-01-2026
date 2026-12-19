@@ -15,8 +15,6 @@ const { data: afisha, error, refresh } = await useFetch<EventPage>('/api/events'
   query: { club_id: clubId, page, size: PAGE_SIZE },
 })
 
-// Опубликовали или отменили мероприятие — перечитываем афишу, чтобы
-// открытая главная страница увидела изменение без перезагрузки.
 const liveVersion = useLiveVersion()
 watch(liveVersion, () => refresh())
 

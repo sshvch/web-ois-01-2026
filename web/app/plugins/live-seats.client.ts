@@ -23,8 +23,6 @@ export default defineNuxtPlugin(() => {
     })
 
     source.addEventListener('error', () => {
-      // Браузер сам переподключится; readyState показывает, ждём соединение
-      // (0) или поток закрыт (2).
       connection.value = { status: 'offline', readyState: source?.readyState ?? 2 }
     })
 
@@ -37,7 +35,6 @@ export default defineNuxtPlugin(() => {
       capacities.value = Object.fromEntries(
         items.filter(item => item.capacity).map(item => [item.event_id, item.capacity as number]),
       )
-      // За время разрыва в афише могли появиться новые мероприятия.
       if (receivedSnapshot) version.value += 1
       receivedSnapshot = true
     })

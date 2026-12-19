@@ -12,8 +12,6 @@ export function useFreeSeats(event: MaybeRefOrGetter<Pick<EventItem, 'id' | 'fre
     return computed(() => {
         const { id, free_seats, status } = toValue(event)
         const liveStatus = statuses.value[id] ?? status
-        // У отменённого или отклонённого мероприятия мест нет, даже если
-        // в снимке страницы осталось старое число.
         if (liveStatus !== 'published') return 0
         return live.value[id] ?? free_seats
     })

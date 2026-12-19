@@ -52,7 +52,6 @@ class ViewersHub:
         subscription = Subscription()
         self._rooms.setdefault(event_id, set()).add(subscription)
         logger.info("viewers: + event=%s count=%s", event_id, self.count(event_id))
-        # Новому зрителю счётчик придёт снимком, остальным — этим событием.
         self._publish(event_id, exclude=subscription)
         return subscription
 

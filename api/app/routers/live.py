@@ -51,16 +51,12 @@ async def viewers_stream(
 ) -> AsyncIterable[ServerSentEvent]:
     subscription = viewers.subscribe(event_id)
     try:
-        # Снимок нужен и при первом подключении, и после возвращения на вкладку:
-        # пока поток был закрыт, число могло измениться.
         yield ServerSentEvent(
             event="viewers",
             data={"event_id": event_id, "viewers": viewers.count(event_id)},
             retry=3000,
         )
         while True:
-            # Браузер закрывает вкладку штатно (FIN), запись в сокет при этом
-            # не падает. Поэтому спрашиваем ASGI о разрыве явно.
             if await request.is_disconnected():
                 break
             try:
@@ -68,7 +64,6 @@ async def viewers_stream(
             except TimeoutError:
                 if await request.is_disconnected():
                     break
-                # Комментарий-пинг не даёт прокси закрыть простаивающий поток.
                 yield ServerSentEvent(comment="ping")
                 continue
             yield ServerSentEvent(event="viewers", raw_data=payload)

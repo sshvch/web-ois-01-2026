@@ -33,7 +33,6 @@ function onVisibilityChange() {
 
   if (hiddenTimer) clearTimeout(hiddenTimer)
   hiddenTimer = null
-  // Новый поток сразу присылает снимок: пока вкладка спала, число изменилось.
   connect()
 }
 
