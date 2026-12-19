@@ -66,8 +66,6 @@ CREATE TABLE registrations (
 CREATE UNIQUE INDEX registrations_one_active on registrations (event_id, user_id)
     WHERE status = 'active';
 
--- Теги мероприятий: тег с одним названием существует один раз,
--- один тег на мероприятие ставится не больше одного раза.
 CREATE TABLE tags (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name            text NOT NULL,
@@ -82,8 +80,6 @@ CREATE TABLE event_tags (
     CONSTRAINT event_tags_pkey PRIMARY KEY (event_id, tag_id)
 );
 
--- Отзывы: оценка 1–5, один отзыв на мероприятие от студента.
--- Удаление мероприятия или пользователя удаляет его отзывы.
 CREATE TABLE reviews (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     event_id        bigint NOT NULL
