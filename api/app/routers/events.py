@@ -46,7 +46,11 @@ def check_business_rules(data: dict, event_id: int | None = None) -> None:
             )
 
 
-@router.get("", response_model=EventPage, summary="Список мероприятий")
+@router.get(
+    "", response_model=EventPage, summary="Список мероприятий",
+    description="Поиск по названию и фильтры применяются до подсчёта total и разбивки на страницы.",
+    responses={422: {"model": ErrorResponse, "description": "Некорректный фильтр или параметры страницы"}},
+)
 def list_events(
     club_id: Annotated[int | None, Query(description="Только мероприятия этого клуба")] = None,
     room_id: Annotated[int | None, Query(description="Только мероприятия в этой аудитории")] = None,

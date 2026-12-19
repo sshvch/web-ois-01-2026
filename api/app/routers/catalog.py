@@ -49,7 +49,7 @@ def get_club(club_id: int):
     status_code=status.HTTP_201_CREATED,
     responses={
         **CONFLICT,
-        422: {"model": ErrorResponse, "description": "Название пустое или длиннее 100 символов"},
+        422: {"model": ErrorResponse, "description": "Название должно содержать от 2 до 100 символов"},
     },
     summary="Создать клуб",
     description="Название обрезается по краям и проверяется на уникальность без учёта регистра.",
@@ -65,7 +65,7 @@ def create_club(payload: ClubCreate):
 @router.patch(
     "/clubs/{club_id}",
     response_model=Club,
-    responses={**NOT_FOUND, **CONFLICT},
+    responses={**NOT_FOUND, **CONFLICT, 422: {"model": ErrorResponse, "description": "Некорректный id или название"}},
     summary="Переименовать клуб",
     description="Меняет название клуба. Занятое название (без учёта регистра) даёт 409.",
 )
@@ -82,6 +82,7 @@ def rename_club(club_id: int, payload: ClubCreate):
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         **NOT_FOUND,
+        422: {"model": ErrorResponse, "description": "Некорректный id"},
         409: {"model": ErrorResponse, "description": "У клуба есть мероприятия — удалить нельзя"},
     },
     summary="Удалить клуб",
@@ -93,7 +94,7 @@ def delete_club(club_id: int):
     if events_count:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"У клуба {events_count} мероприятий — сначала удалите или перенесите их",
+            f"Количество мероприятий клуба: {events_count}. Сначала удалите или перенесите их",
         )
     del storage.CLUBS[club_id]
     return Response(status_code=status.HTTP_204_NO_CONTENT)

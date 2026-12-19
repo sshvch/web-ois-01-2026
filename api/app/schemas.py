@@ -68,4 +68,4 @@ class EventPage(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    detail: str = Field(examples=["Мероприятие не найдено"])
+    detail: str | list[dict] = Field(examples=["Мероприятие не найдено"])
