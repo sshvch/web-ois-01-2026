@@ -16,7 +16,7 @@ export default defineNuxtPlugin(() => {
   function connect() {
     if (source) return
 
-    source = new EventSource('/api/live/seats')
+    source = new EventSource('/live/seats')
 
     source.addEventListener('open', () => {
       connection.value = { status: 'online', readyState: source?.readyState ?? 1 }

@@ -10,7 +10,7 @@ let hiddenTimer: ReturnType<typeof setTimeout> | null = null
 function connect() {
   if (source) return
 
-  source = new EventSource(`/api/live/events/${props.eventId}/viewers`)
+  source = new EventSource(`/live/events/${props.eventId}/viewers`)
 
   source.addEventListener('viewers', (message) => {
     const data: ViewersUpdate = JSON.parse((message as MessageEvent).data)
