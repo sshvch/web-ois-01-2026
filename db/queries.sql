@@ -38,7 +38,7 @@ SELECT r.name,
                    least(e.ends_at, timestamptz '2026-12-01 00:00+07')
                    - greatest(e.starts_at, timestamptz '2026-11-01 00:00+07')
                )) / 3600
-           ), 0), 2) AS hours
+           ) FILTER (WHERE e.id IS NOT NULL), 0), 2) AS hours
 FROM rooms r
          LEFT JOIN events e
                    ON e.room_id = r.id
