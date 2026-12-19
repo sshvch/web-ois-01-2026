@@ -11,8 +11,6 @@ const clubId = computed(() => Number(route.query.club) || undefined)
 const page = computed(() => Math.max(1, Number(route.query.page) || 1))
 const daysActive = computed(() => route.query.days === '7')
 
-// «Сегодня» по Томску. Считаем один раз на сервере и передаём клиенту,
-// чтобы при гидратации не получилось другой даты.
 function tomskToday(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tomsk' }).format(new Date())
 }
